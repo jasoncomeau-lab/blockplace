@@ -65,8 +65,8 @@
 
   #tray{width:var(--B); flex:1; min-height:110px; max-height:200px; display:flex; align-items:center; margin-top:14px;}
   .slot{flex:1; height:100%; display:grid; place-items:center; cursor:grab;}
-  .piece{display:grid; grid-auto-rows:var(--c); gap:var(--g); --bev:3px;}
-  .piece .blk{width:var(--c); height:var(--c); border-radius:18%;}
+  .piece{position:relative; flex:none; --bev:3px;}
+  .piece .blk{position:absolute; width:var(--c); height:var(--c); border-radius:18%;}
   .slot .piece{transition:opacity .2s, transform .15s;}
   .slot.stuck .piece{opacity:.3; filter:grayscale(.6);}
   .slot .piece.in{animation:in .3s backwards;}
@@ -344,17 +344,18 @@
   function pieceEl(p, size, gap){
     const sh = SHAPES[p.s], el = document.createElement('div');
     el.className = 'piece';
-    el.style.setProperty('--c', size + 'px'); el.style.setProperty('--g', gap + 'px');
-    el.style.gridTemplateColumns = 'repeat(' + sh.w + ',' + size + 'px)';
+    const step = size + gap;
+    el.style.setProperty('--c', size + 'px');
+    el.style.width = (sh.w * step - gap) + 'px'; el.style.height = (sh.h * step - gap) + 'px';
     sh.cells.forEach(([r, c]) => {
       const b = document.createElement('div'); b.className = 'blk';
-      b.style.gridRow = r + 1; b.style.gridColumn = c + 1; b.style.setProperty('--col', COLORS[p.col]);
+      b.style.left = (c * step) + 'px'; b.style.top = (r * step) + 'px'; b.style.setProperty('--col', COLORS[p.col]);
       el.appendChild(b);
     });
     return el;
   }
   function renderTray(animate){
-    const m = metrics(), size = Math.max(10, Math.min(m.size * .5, slots[0].clientWidth / 5.6));
+    const m = metrics(), size = Math.round(Math.max(10, Math.min(m.size * .5, slots[0].clientWidth / 5.6)));
     slots.forEach((slot, i) => {
       slot.innerHTML = ''; slot.classList.remove('stuck');
       const p = tray[i]; if (!p) return;
@@ -523,7 +524,7 @@
   $('playBtn').onclick = () => { $('home').classList.remove('show'); sfx.pick(); renderTray(false); startMusic(); };
   $('freshBtn').onclick = () => { $('home').classList.remove('show'); newGame(); sfx.pick(); startMusic(); };
   $('againBtn').onclick = () => { $('over').classList.remove('show'); newGame(); sfx.pick(); };
-  window.addEventListener('resize', () => { sizeFx(); if (tray) renderTray(false); });
+  window.addEventListener('resize', () => { if (drag) endDrag({ type: 'cancel' }); sizeFx(); if (tray) renderTray(false); });
 
   const mini = $('mini');
   [0,1,1, 0,1,0, 1,1,0].forEach((v, k) => { const i = document.createElement('i'); if (v) { i.className = 'blk'; i.style.setProperty('--col', COLORS[(k * 3) % COLORS.length]); } mini.appendChild(i); });
