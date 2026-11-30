@@ -18,7 +18,7 @@
     --bg1:#fff1d6; --bg2:#ffd9b0;
     --ink:#2b2350; --board:#2b2350; --cell:#3b3170; --accent:#e4572e; --dark:#2b2350;
     --st:env(safe-area-inset-top, 0px); --sb:env(safe-area-inset-bottom, 0px);
-    --B:min(94vw, calc(100dvh - 290px - var(--st) - var(--sb)), 520px);
+    --B:min(94vw, calc(100dvh - 318px - var(--st) - var(--sb)), 520px);
     --gap:calc(var(--B) * .012);
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
@@ -102,7 +102,7 @@
   }
   .overlay.show{display:flex;}
   #over{background:rgba(43,35,80,.82); color:#fff;}
-  .logo{font-family:'Lilita One',sans-serif; line-height:.9; font-size:clamp(64px,22vw,110px); color:var(--ink); margin-bottom:6px;}
+  .logo{font-family:'Lilita One',sans-serif; line-height:.9; font-size:clamp(52px,17vw,88px); color:var(--ink); margin-bottom:6px;}
   .logo span{display:block;}
   .logo .p{color:var(--accent); transform:rotate(-4deg); display:inline-block;}
   .mini{display:grid; grid-template-columns:repeat(3,26px); gap:4px; margin-bottom:10px; --bev:3px;}
@@ -115,6 +115,25 @@
   .big.alt{background:#fff; color:var(--dark); box-shadow:0 6px 0 rgba(43,35,80,.2); font-size:20px;}
   .big.alt:active{box-shadow:0 2px 0 rgba(43,35,80,.2);}
   .sub{font-weight:900; font-size:18px;}
+  #blitzHud{width:var(--B); height:24px; display:flex; align-items:center; gap:10px; font-weight:900; font-size:15px; visibility:hidden; margin-top:2px;}
+  body.blitz #blitzHud{visibility:visible;}
+  #blitzHud span{min-width:58px; white-space:nowrap;} #tsec{text-align:right; font-variant-numeric:tabular-nums;}
+  .tbar{flex:1; height:12px; border-radius:6px; background:rgba(0,0,0,.18); overflow:hidden;}
+  .tbar i{display:block; height:100%; width:100%; border-radius:6px; background:#3ddc97; transition:width .1s linear;}
+  #blitzHud.low .tbar i{background:#ff5d5d;} #blitzHud.low #tsec{color:#ff5d5d; animation:bump .5s infinite;}
+  #home{overflow-y:auto; touch-action:pan-y; gap:10px;}
+  .tops{display:flex; gap:10px; width:min(84vw,330px);}
+  .tops .col{flex:1; background:rgba(255,255,255,.75); color:var(--dark); border-radius:14px; padding:8px 10px; font-weight:900; font-size:15px; text-align:left;}
+  .tops h3{margin:0 0 4px; font-family:'Lilita One',sans-serif; font-weight:400; font-size:17px; text-align:center;}
+  .tops .r{display:flex; justify-content:space-between; font-variant-numeric:tabular-nums; padding:1px 4px; border-radius:6px;}
+  .tops .r.me{background:#ffd23f;}
+  .modeRow{display:flex; gap:8px; width:min(84vw,330px); flex:none;}
+  .modeRow .big{flex:1; width:auto; font-size:23px;}
+  .modeRow .big.sm{flex:none; width:78px; font-size:18px; display:none;}
+  .modeRow.saved .big.sm{display:block;}
+  .big.blitzB{background:#ff9f1c; box-shadow:0 6px 0 #c97700;} .big.blitzB:active{box-shadow:0 2px 0 #c97700;}
+  .hint{font-size:13px; font-weight:700; opacity:.75; max-width:300px;}
+  #over .tops .col{background:rgba(255,255,255,.95);}
   #holiday{min-height:24px; font-weight:900; font-size:18px; color:var(--accent);}
   #themes{justify-content:flex-start; overflow-y:auto; touch-action:pan-y; padding-top:calc(28px + var(--st)); gap:10px;}
   #themes h2{font-family:'Lilita One',sans-serif; font-size:34px; margin:0 0 4px; color:var(--ink);}
@@ -146,13 +165,14 @@
       <button class="icon" id="sndBtn" aria-label="Sound">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 010 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
-      <button class="icon" id="newBtn" aria-label="New game">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.6-5.9"/><path d="M20 4v5h-5"/></svg>
+      <button class="icon" id="newBtn" aria-label="Home">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-2.5v9h-5v-6h-3v6h-5v-9H3l9-8z"/></svg>
       </button>
     </div>
   </header>
   <div id="score">0</div>
   <div id="combo"></div>
+  <div id="blitzHud"><span id="lvl">Level 1</span><div class="tbar"><i id="tfill"></i></div><span id="tsec">10s</span></div>
   <div id="boardWrap"><div id="board"></div></div>
   <div id="tray"><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>
 </div>
@@ -163,9 +183,10 @@
   <div class="mini" id="mini"></div>
   <div class="logo"><span>Block</span><span class="p">Place</span></div>
   <div id="holiday"></div>
-  <div class="sub">Best: <span id="homeBest">0</span></div>
-  <button class="big" id="playBtn">Play</button>
-  <button class="big alt" id="freshBtn" style="display:none">New game</button>
+  <div class="tops" id="homeTops"></div>
+  <div class="modeRow" id="rowClassic"><button class="big" id="classicBtn">Classic</button><button class="big alt sm" id="classicNew">New</button></div>
+  <div class="modeRow" id="rowBlitz"><button class="big blitzB" id="blitzBtn">Blitz</button><button class="big alt sm" id="blitzNew">New</button></div>
+  <div class="hint">Blitz: 10 seconds to place each piece. Every 500 points you level up and lose a second.</div>
   <button class="big alt" id="themeBtn">Themes</button>
 </div>
 
@@ -176,10 +197,12 @@
 </div>
 
 <div class="overlay" id="over">
-  <h2>No more moves!</h2>
+  <h2 id="overTitle">No more moves!</h2>
   <div class="num" id="overScore">0</div>
   <div class="new" id="overNew"></div>
+  <div class="tops" id="overTops"></div>
   <button class="big" id="againBtn">Play again</button>
+  <button class="big alt" id="homeBtn">Home</button>
 </div>
 
 <script>
@@ -268,7 +291,52 @@
     set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
   };
 
-  let grid, tray, score, combo, best = store.get('bp_best', 0), snd = store.get('bp_snd', true), over = false;
+  let grid, tray, score, combo, best = 0, snd = store.get('bp_snd', true), over = false;
+  // ---------- modes + top scores ----------
+  let mode = store.get('bp_mode', 'classic') === 'blitz' ? 'blitz' : 'classic';
+  const MODES = { classic: 'Classic', blitz: 'Blitz' };
+  const stateKey = m => m === 'blitz' ? 'bp_state_blitz' : 'bp_state';
+  const clean = a => Array.isArray(a) ? a.filter(n => typeof n === 'number' && n > 0).sort((x, y) => y - x).slice(0, 3) : [];
+  const tops = { classic: clean(store.get('bp_top_classic', null)), blitz: clean(store.get('bp_top_blitz', null)) };
+  if (!tops.classic.length && store.get('bp_best', 0) > 0) tops.classic = [store.get('bp_best', 0)];
+  const topBest = () => tops[mode][0] || 0;
+  function addTop(m, sc){ tops[m] = clean(tops[m].concat(sc)); store.set('bp_top_' + m, tops[m]); }
+  function topsHtml(el, only, mark){
+    el.innerHTML = '';
+    (only ? [only] : ['classic', 'blitz']).forEach(m => {
+      const col = document.createElement('div'); col.className = 'col';
+      const h = document.createElement('h3'); h.textContent = (only ? 'Top ' : '') + MODES[m]; col.appendChild(h);
+      let used = false;
+      ['🥇', '🥈', '🥉'].forEach((medal, k) => {
+        const r = document.createElement('div'); r.className = 'r';
+        const v = tops[m][k];
+        if (mark && !used && v === mark) { r.classList.add('me'); used = true; }
+        const a = document.createElement('span'); a.textContent = medal; const b = document.createElement('span'); b.textContent = v ? v : '–';
+        r.appendChild(a); r.appendChild(b); col.appendChild(r);
+      });
+      el.appendChild(col);
+    });
+  }
+  // blitz: 10s per move, one second less each 500 points (never under 3s)
+  const limitFor = sc => Math.max(3, 10 - Math.floor(sc / 500));
+  const levelFor = sc => Math.floor(sc / 500) + 1;
+  let limit = 10, left = 10, lastT = 0, lastWhole = 10;
+  function drawTimer(){
+    $('lvl').textContent = 'Level ' + levelFor(score || 0);
+    $('tsec').textContent = Math.max(0, Math.ceil(left)) + 's';
+    $('tfill').style.width = Math.max(0, left / limit * 100) + '%';
+    $('blitzHud').classList.toggle('low', left <= 3);
+  }
+  function resetTimer(){ limit = limitFor(score || 0); left = limit; lastWhole = Math.ceil(left); drawTimer(); }
+  setInterval(() => {
+    const now = performance.now(), dt = Math.min(.25, (now - lastT) / 1000); lastT = now;
+    if (mode !== 'blitz' || over || document.hidden || document.querySelector('.overlay.show')) return;
+    left -= dt;
+    const whole = Math.ceil(left);
+    if (whole < lastWhole && whole <= 3 && whole > 0) tone(880, .08, 'square', .08);
+    lastWhole = whole; drawTimer();
+    if (left <= 0) { if (drag) endDrag({ type: 'cancel' }); endGame("Time's up!"); save(); }
+  }, 100);
   const cells = [];
   for (let i = 0; i < N * N; i++) { const d = document.createElement('div'); d.className = 'cell'; boardEl.appendChild(d); cells.push(d); }
   const cellAt = (r, c) => cells[r * N + c];
@@ -472,7 +540,7 @@
     if (!bump) { cancelAnimationFrame(tween); shown = score; s.textContent = score; }
     s.classList.toggle('hot', combo > 1);
     boardEl.style.setProperty('--glow', combo > 1 ? Math.min(combo, 6) * 7 + 'px' : '0px');
-    $('best').textContent = best; $('homeBest').textContent = best;
+    $('best').textContent = best;
     $('combo').textContent = combo > 1 ? 'Combo x' + combo : '';
   }
   function toast(text, sub){
@@ -481,7 +549,7 @@
     if (sub) { const s = document.createElement('small'); s.textContent = sub; t.appendChild(s); }
     wrapEl.appendChild(t); setTimeout(() => t.remove(), 1000);
   }
-  function save(){ store.set('bp_state', over ? null : { grid, tray, score, combo }); store.set('bp_best', best); }
+  function save(){ store.set(stateKey(mode), over ? null : { grid, tray, score, combo }); }
 
   // ---------- moves ----------
   function place(i, r0, c0){
@@ -530,10 +598,11 @@
     } else {
       combo = 0; sfx.place(); score += gain; tweenScore();
     }
-    const wasBest = best;
     if (score > best) best = score;
     if (!beaten && startBest > 0 && score > startBest) { beaten = true; celebrate('New best!', 'You beat ' + startBest); }
+    else if (mode === 'blitz' && levelFor(score) > levelFor(before)) celebrate('Level ' + levelFor(score) + '!', limitFor(score) + ' seconds per move');
     else if (lastMile(score) > lastMile(before)) celebrate(lastMile(score) + '!', 'points');
+    if (mode === 'blitz') resetTimer();
     tray[i] = null;
     let fresh = false;
     if (tray.every(x => !x)) { deal(); fresh = true; }
@@ -541,24 +610,29 @@
     if (!tray.some(x => x && fitsAnywhere(SHAPES[x.s]))) endGame();
     save();
   }
-  function endGame(){
+  function endGame(title){
     over = true;
+    const isBest = score > 0 && score > startBest;
+    if (score > 0) addTop(mode, score);
     setTimeout(() => {
+      $('overTitle').textContent = title || 'No more moves!';
       $('overScore').textContent = score;
-      $('overNew').textContent = (score >= best && score > 0) ? 'New best score!' : 'Best: ' + best;
+      $('overNew').textContent = isBest ? 'New best score!' : tops[mode].indexOf(score) >= 0 && score > 0 ? 'Top 3 score!' : '';
+      topsHtml($('overTops'), mode, score);
       $('over').classList.add('show'); sfx.over();
+      if (isBest) confetti();
     }, 700);
   }
   function newGame(){
     grid = Array.from({ length: N }, () => Array(N).fill(0));
-    score = 0; combo = 0; over = false; startBest = best; beaten = false; parts = parts.filter(p => p.amb);
+    score = 0; combo = 0; over = false; best = topBest(); startBest = best; beaten = false; parts = parts.filter(p => p.amb);
     cells.forEach(el => el.classList.remove('pop', 'ghost', 'glow'));
     deal(); renderBoard(); renderScore(); renderTray(true); save();
   }
   function resume(){
-    const st = store.get('bp_state', null);
+    const st = store.get(stateKey(mode), null);
     if (st && st.grid && st.grid.length === N && Array.isArray(st.tray) && st.tray.every(p => !p || SHAPES[p.s])) {
-      grid = st.grid; tray = st.tray; score = st.score || 0; combo = st.combo || 0; over = false; startBest = best; beaten = score >= best;
+      grid = st.grid; tray = st.tray; score = st.score || 0; combo = st.combo || 0; over = false; best = topBest(); startBest = best; beaten = score >= best; best = Math.max(best, score);
       renderBoard(); renderScore(); renderTray(true);
       if (!tray.some(x => x && fitsAnywhere(SHAPES[x.s]))) newGame();
       return true;
@@ -608,7 +682,7 @@
       sfx.pick(); moveDrag(e);
     });
   });
-  document.addEventListener('touchmove', e => { if (!e.target.closest || !e.target.closest('#themes')) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchmove', e => { if (!e.target.closest || !e.target.closest('#themes, #home')) e.preventDefault(); }, { passive: false });
 
   // ---------- ui ----------
   let mus = store.get('bp_mus', true), music = null, started = false;
@@ -627,10 +701,26 @@
   document.addEventListener('visibilitychange', syncMusic);
   function setSnd(){ $('sndBtn').classList.toggle('off', !snd); }
   $('sndBtn').onclick = () => { snd = !snd; store.set('bp_snd', snd); setSnd(); if (snd) sfx.pick(); };
-  $('newBtn').onclick = () => { $('home').classList.add('show'); $('freshBtn').style.display = ''; $('playBtn').textContent = 'Continue'; };
-  $('playBtn').onclick = () => { $('home').classList.remove('show'); sfx.pick(); renderTray(false); startMusic(); };
-  $('freshBtn').onclick = () => { $('home').classList.remove('show'); newGame(); sfx.pick(); startMusic(); };
-  $('againBtn').onclick = () => { $('over').classList.remove('show'); newGame(); sfx.pick(); };
+  const hasSave = m => { const st = store.get(stateKey(m), null); return !!(st && st.grid && st.score > 0); };
+  function renderHome(){
+    topsHtml($('homeTops'));
+    [['classic', 'rowClassic', 'classicBtn'], ['blitz', 'rowBlitz', 'blitzBtn']].forEach(([m, row, btn]) => {
+      const sv = hasSave(m); $(row).classList.toggle('saved', sv); $(btn).textContent = (sv ? 'Continue ' : '') + MODES[m];
+    });
+  }
+  function showHome(){ $('over').classList.remove('show'); renderHome(); $('home').classList.add('show'); }
+  function start(m, fresh){
+    if (fresh) { const st = store.get(stateKey(m), null); if (st && st.score > 0) addTop(m, st.score); }   // bank an unfinished game's score
+    mode = m; store.set('bp_mode', m); document.body.classList.toggle('blitz', m === 'blitz');
+    $('home').classList.remove('show'); $('over').classList.remove('show');
+    if (fresh || !resume()) newGame();
+    resetTimer(); sfx.pick(); startMusic();
+  }
+  $('newBtn').onclick = showHome; $('homeBtn').onclick = showHome;
+  $('classicBtn').onclick = () => start('classic', false); $('classicNew').onclick = () => start('classic', true);
+  $('blitzBtn').onclick = () => start('blitz', false); $('blitzNew').onclick = () => start('blitz', true);
+  $('againBtn').onclick = () => start(mode, true);
+  $('home').addEventListener('touchmove', e => e.stopPropagation(), { passive: true });
   window.addEventListener('resize', () => { if (drag) endDrag({ type: 'cancel' }); sizeFx(); if (tray) renderTray(false); });
 
   function renderMini(){
@@ -668,9 +758,9 @@
   applyTheme();
 
   setSnd(); syncMusic();
-  if (resume() && score > 0) { $('playBtn').textContent = 'Continue'; $('freshBtn').style.display = ''; }
-  else if (!grid) newGame();
-  renderScore();
+  document.body.classList.toggle('blitz', mode === 'blitz');
+  if (!resume()) newGame();
+  resetTimer(); renderHome(); renderScore();
 })();
 </script>
 </body>
