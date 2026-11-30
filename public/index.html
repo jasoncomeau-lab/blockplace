@@ -2,14 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Block Place">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2b2350">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Block Place</title>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg1:#fff1d6; --bg2:#ffd9b0;
-    --ink:#2b2350; --board:#2b2350; --cell:#3b3170;
-    --B:min(94vw, calc(100dvh - 290px), 520px);
+    --ink:#2b2350; --board:#2b2350; --cell:#3b3170; --accent:#e4572e; --dark:#2b2350;
+    --st:env(safe-area-inset-top, 0px); --sb:env(safe-area-inset-bottom, 0px);
+    --B:min(94vw, calc(100dvh - 290px - var(--st) - var(--sb)), 520px);
     --gap:calc(var(--B) * .012);
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
@@ -17,15 +26,16 @@
   body{
     font-family:'Nunito',system-ui,sans-serif; color:var(--ink);
     background:linear-gradient(170deg,var(--bg1),var(--bg2));
+    transition:color .3s;
     overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none;
   }
-  #game{height:100dvh; display:flex; flex-direction:column; align-items:center; padding:12px 0 10px;}
+  #game{height:100dvh; display:flex; flex-direction:column; align-items:center; padding:calc(12px + var(--st)) 0 calc(10px + var(--sb));}
   header{width:var(--B); display:flex; align-items:center; justify-content:space-between; gap:8px;}
   .best{display:flex; align-items:center; gap:6px; font-weight:900; font-size:18px;}
   .best svg{width:22px;height:22px;}
   .btns{display:flex; gap:8px; min-width:84px; justify-content:flex-end;}
   .icon{
-    width:40px;height:40px;border-radius:12px;border:0;background:#fff; color:var(--ink);
+    width:40px;height:40px;border-radius:12px;border:0;background:#fff; color:var(--dark);
     display:grid;place-items:center; box-shadow:0 3px 0 rgba(43,35,80,.18); cursor:pointer; padding:0;
   }
   .icon:active{transform:translateY(2px); box-shadow:0 1px 0 rgba(43,35,80,.18);}
@@ -34,7 +44,7 @@
   #score{font-family:'Lilita One',sans-serif; font-size:clamp(40px,11vw,60px); line-height:1; margin:6px 0 2px; font-variant-numeric:tabular-nums;}
   #score.bump{animation:bump .25s;}
   @keyframes bump{50%{transform:scale(1.18);}}
-  #combo{height:22px; font-weight:900; font-size:15px; color:#e4572e; letter-spacing:.04em; text-transform:uppercase;}
+  #combo{height:22px; font-weight:900; font-size:15px; color:var(--accent); letter-spacing:.04em; text-transform:uppercase;}
 
   #boardWrap{position:relative; width:var(--B); height:var(--B); margin-top:4px;}
   #board{
@@ -58,7 +68,7 @@
   .toast{
     position:absolute; left:50%; top:42%; transform:translate(-50%,-50%); pointer-events:none; z-index:5; text-align:center;
     font-family:'Lilita One',sans-serif; font-size:clamp(30px,9vw,46px); color:#fff; white-space:nowrap;
-    text-shadow:0 3px 0 var(--ink), 0 0 18px rgba(0,0,0,.4); animation:toast 1s forwards;
+    text-shadow:0 3px 0 var(--dark), 0 0 18px rgba(0,0,0,.4); animation:toast 1s forwards;
   }
   .toast small{display:block; font-size:.6em; color:#ffd23f;}
   @keyframes toast{0%{transform:translate(-50%,-30%) scale(.5);opacity:0;} 20%{transform:translate(-50%,-50%) scale(1.1);opacity:1;} 70%{opacity:1;} 100%{transform:translate(-50%,-110%) scale(1);opacity:0;}}
@@ -75,7 +85,7 @@
 
   #fx{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:25;}
   .fly{position:fixed; left:0; top:0; z-index:26; pointer-events:none; font-family:'Lilita One',sans-serif; font-size:34px; color:#ffd23f;
-    text-shadow:0 3px 0 var(--ink), 0 0 14px rgba(255,210,63,.8); white-space:nowrap; margin:-20px 0 0 -30px;}
+    text-shadow:0 3px 0 var(--dark), 0 0 14px rgba(255,210,63,.8); white-space:nowrap; margin:-20px 0 0 -30px;}
   #boardWrap.shake{animation:shake .38s;}
   @keyframes shake{
     15%{transform:translate(calc(var(--amp)*-1),var(--amp)) rotate(-.6deg);} 30%{transform:translate(var(--amp),calc(var(--amp)*-.6)) rotate(.6deg);}
@@ -85,7 +95,7 @@
   @keyframes flash{from{opacity:.55;} to{opacity:0;}}
   .toast.hero{top:14%; font-size:clamp(34px,10vw,54px); color:#ffd23f; animation-duration:1.7s;}
   .toast.hero small{color:#fff;}
-  #score.hot{color:#e4572e;}
+  #score.hot{color:var(--accent);}
   .overlay{
     position:fixed; inset:0; z-index:30; display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px;
     background:linear-gradient(170deg,var(--bg1),var(--bg2)); padding:24px; text-align:center;
@@ -94,7 +104,7 @@
   #over{background:rgba(43,35,80,.82); color:#fff;}
   .logo{font-family:'Lilita One',sans-serif; line-height:.9; font-size:clamp(64px,22vw,110px); color:var(--ink); margin-bottom:6px;}
   .logo span{display:block;}
-  .logo .p{color:#e4572e; transform:rotate(-4deg); display:inline-block;}
+  .logo .p{color:var(--accent); transform:rotate(-4deg); display:inline-block;}
   .mini{display:grid; grid-template-columns:repeat(3,26px); gap:4px; margin-bottom:10px; --bev:3px;}
   .mini i{width:26px;height:26px;border-radius:6px;}
   .big{
@@ -102,9 +112,21 @@
     padding:14px 0; width:min(72vw,280px); box-shadow:0 6px 0 #1f9d68; cursor:pointer;
   }
   .big:active{transform:translateY(4px); box-shadow:0 2px 0 #1f9d68;}
-  .big.alt{background:#fff; color:var(--ink); box-shadow:0 6px 0 rgba(43,35,80,.2); font-size:20px;}
+  .big.alt{background:#fff; color:var(--dark); box-shadow:0 6px 0 rgba(43,35,80,.2); font-size:20px;}
   .big.alt:active{box-shadow:0 2px 0 rgba(43,35,80,.2);}
   .sub{font-weight:900; font-size:18px;}
+  #holiday{min-height:24px; font-weight:900; font-size:18px; color:var(--accent);}
+  #themes{justify-content:flex-start; overflow-y:auto; touch-action:pan-y; padding-top:calc(28px + var(--st)); gap:10px;}
+  #themes h2{font-family:'Lilita One',sans-serif; font-size:34px; margin:0 0 4px; color:var(--ink);}
+  .trow{
+    width:min(88vw,360px); display:flex; align-items:center; gap:12px; text-align:left; border:3px solid transparent; border-radius:16px;
+    background:#fff; color:var(--dark); padding:10px 14px; font:inherit; font-weight:900; font-size:17px; cursor:pointer; box-shadow:0 4px 0 rgba(43,35,80,.18); flex:none;
+  }
+  .trow.on{border-color:#3ddc97;}
+  .trow .e{font-size:26px; width:34px; text-align:center;}
+  .trow .d{display:block; font-weight:700; font-size:13px; opacity:.65;}
+  .trow .sw{margin-left:auto; display:flex; gap:3px;}
+  .trow .sw i{width:12px; height:22px; border-radius:4px;}
   #over h2{font-family:'Lilita One',sans-serif; font-size:44px; margin:0;}
   #over .num{font-family:'Lilita One',sans-serif; font-size:72px; line-height:1; color:#ffd23f;}
   #over .new{color:#3ddc97; font-weight:900; font-size:20px; height:24px;}
@@ -140,9 +162,17 @@
 <div class="overlay show" id="home">
   <div class="mini" id="mini"></div>
   <div class="logo"><span>Block</span><span class="p">Place</span></div>
+  <div id="holiday"></div>
   <div class="sub">Best: <span id="homeBest">0</span></div>
   <button class="big" id="playBtn">Play</button>
   <button class="big alt" id="freshBtn" style="display:none">New game</button>
+  <button class="big alt" id="themeBtn">Themes</button>
+</div>
+
+<div class="overlay" id="themes">
+  <h2>Themes</h2>
+  <div id="themeList" style="display:flex;flex-direction:column;gap:10px;align-items:center"></div>
+  <button class="big" id="themeDone" style="flex:none;margin:8px 0 24px">Done</button>
 </div>
 
 <div class="overlay" id="over">
@@ -155,7 +185,65 @@
 <script>
 (function(){
   const N = 8;
-  const COLORS = ['#ff5d5d','#ff9f1c','#ffd23f','#3ddc97','#2ec4f1','#6c7bff','#c26bff','#ff6fb5'];
+  let COLORS = ['#ff5d5d','#ff9f1c','#ffd23f','#3ddc97','#2ec4f1','#6c7bff','#c26bff','#ff6fb5'];
+  const fixed = (m, d) => y => new Date(y, m, d);
+  const LUNAR = {2026:[1,17],2027:[1,6],2028:[0,26],2029:[1,13],2030:[1,3],2031:[0,23],2032:[1,11],2033:[0,31],2034:[1,19],2035:[1,8],2036:[0,28],2037:[1,15],2038:[1,4],2039:[0,24],2040:[1,12]};
+  function easter(y){
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+      h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    return new Date(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
+  }
+  // each holiday runs for 7 days: `before` days ahead of the main day through `after` days past it
+  const THEMES = {
+    classic:   { name: 'Classic', bg: ['#fff1d6','#ffd9b0'], ink: '#2b2350', board: '#2b2350', cell: '#3b3170', accent: '#e4572e', colors: COLORS, emo: [],
+                 words: ['', 'Nice!', 'Great!', 'Awesome!', 'Amazing!'], music: 'music.mp3' },
+    newyear:   { name: 'New Year', when: fixed(0, 1), before: 3, after: 3, bg: ['#1e1b4b','#0b1026'], ink: '#fef3c7', board: '#050816', cell: '#1a1f3d', accent: '#facc15',
+                 colors: ['#facc15','#f472b6','#60a5fa','#34d399','#f8fafc','#c084fc','#fb923c','#22d3ee'], emo: ['🎆','✨','🎉','🥳'],
+                 words: ['', 'Cheers!', 'Sparkling!', 'Fireworks!', 'Happy New Year!'], music: 'music-newyear.mp3' },
+    australia: { name: 'Australia Day', when: fixed(0, 26), before: 6, after: 0, bg: ['#fde68a','#fca95a'], ink: '#0b3d2e', board: '#00573f', cell: '#0a6b4f', accent: '#00843d',
+                 colors: ['#ffcd00','#22c55e','#38bdf8','#f97316','#fef3c7','#ef4444','#14b8a6','#fbbf24'], emo: ['🦘','🐨','☀️','🏖️'],
+                 words: ['', 'Beauty!', 'Ripper!', 'Bonza!', 'You little legend!'], music: 'music-australia.mp3' },
+    lunar:     { name: 'Lunar New Year', when: y => LUNAR[y] ? new Date(y, LUNAR[y][0], LUNAR[y][1]) : null, before: 1, after: 5, bg: ['#b91c1c','#7f1d1d'], ink: '#fef3c7', board: '#2a0a0a', cell: '#551313', accent: '#fbbf24',
+                 colors: ['#fbbf24','#ef4444','#f97316','#fde68a','#f472b6','#34d399','#fca5a5','#eab308'], emo: ['🏮','🧧','🐉','🎆'],
+                 words: ['', 'Lucky!', 'Prosperous!', 'Dragon power!', 'Gong xi fa cai!'], music: 'music-lunar.mp3' },
+    valentine: { name: "Valentine's Day", when: fixed(1, 14), before: 6, after: 0, bg: ['#ffe4ec','#fbb6ce'], ink: '#831843', board: '#831843', cell: '#9d2463', accent: '#e11d48',
+                 colors: ['#f43f5e','#fb7185','#ec4899','#f9a8d4','#a78bfa','#be123c','#e879f9','#fda4af'], emo: ['❤️','💕','💖','🌹'],
+                 words: ['', 'Sweet!', 'Lovely!', 'Adorable!', 'Heart-stopper!'], music: 'music-valentine.mp3' },
+    stpatrick: { name: "St Patrick's Day", when: fixed(2, 17), before: 6, after: 0, bg: ['#dcfce7','#86efac'], ink: '#14532d', board: '#14532d', cell: '#1c6b3a', accent: '#ea580c',
+                 colors: ['#22c55e','#16a34a','#86efac','#facc15','#f97316','#f8fafc','#14b8a6','#a3e635'], emo: ['☘️','🍀','🌈','🪙'],
+                 words: ['', 'Lucky!', 'Grand!', 'Brilliant!', 'Pot of gold!'], music: 'music-stpatrick.mp3' },
+    easter:    { name: 'Easter', when: easter, before: 5, after: 1, bg: ['#fff7d6','#c7f0d8'], ink: '#4a3b6b', board: '#5b4a8a', cell: '#6f5ea3', accent: '#ec4899',
+                 colors: ['#f9a8d4','#a5b4fc','#86efac','#fde047','#7dd3fc','#fdba74','#c4b5fd','#5eead4'], emo: ['🐣','🥚','🐰','🌷'],
+                 words: ['', 'Hop!', 'Egg-cellent!', 'Bunny-tastic!', 'Egg-straordinary!'], music: 'music-easter.mp3' },
+    halloween: { name: 'Halloween', when: fixed(9, 31), before: 6, after: 0, bg: ['#2a1245','#12071f'], ink: '#ffedd5', board: '#0d0714', cell: '#24123a', accent: '#fb923c',
+                 colors: ['#f97316','#a855f7','#84cc16','#facc15','#ef4444','#e2e8f0','#22d3ee','#ec4899'], emo: ['🎃','👻','🦇','🍬'],
+                 words: ['', 'Spooky!', 'Boo!', 'Frightful!', 'Monster!'], music: 'music-halloween.mp3' },
+    christmas: { name: 'Christmas', when: fixed(11, 25), before: 5, after: 1, bg: ['#166534','#0b3d2e'], ink: '#fff8e7', board: '#3b0d0d', cell: '#5a1616', accent: '#facc15',
+                 colors: ['#ef4444','#22c55e','#facc15','#f8fafc','#38bdf8','#fb7185','#16a34a','#f59e0b'], emo: ['❄️','🎄','⭐','🎁'],
+                 words: ['', 'Jolly!', 'Ho ho ho!', 'Merry!', 'Santa-stic!'], music: 'music-christmas.mp3' }
+  };
+  const DAY = 864e5, midnight = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  function windowsFor(id, now){
+    const t = THEMES[id], out = []; if (!t.when) return out;
+    for (let y = now.getFullYear() - 1; y <= now.getFullYear() + 1; y++) {
+      const D = t.when(y); if (!D) continue;
+      out.push({ main: D, start: new Date(D.getFullYear(), D.getMonth(), D.getDate() - t.before), end: new Date(D.getFullYear(), D.getMonth(), D.getDate() + t.after) });
+    }
+    return out;
+  }
+  function activeHoliday(now){
+    const today = midnight(now || new Date()); let pickId = null, bestGap = 99;
+    Object.keys(THEMES).forEach(id => windowsFor(id, today).forEach(w => {
+      if (today >= w.start && today <= w.end) { const gap = Math.abs(Math.round((today - w.main) / DAY)); if (gap < bestGap) { bestGap = gap; pickId = id; } }
+    }));
+    return pickId;
+  }
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function nextDates(id){
+    const today = midnight(new Date()), w = windowsFor(id, today).filter(x => x.end >= today)[0];
+    return w ? w.start.getDate() + ' ' + MON[w.start.getMonth()] + ' – ' + w.end.getDate() + ' ' + MON[w.end.getMonth()] : '';
+  }
+  let T = THEMES.classic, themeId = 'classic';
   const RAW = [
     ['#'], ['##'], ['#','#'], ['###'], ['#','#','#'], ['####'], ['#','#','#','#'], ['#####'], ['#','#','#','#','#'],
     ['##','##'], ['###','###','###'], ['###','###'], ['##','##','##'],
@@ -219,9 +307,10 @@
       if (p.delay > 0) { p.delay -= dt; return true; }
       p.life -= dt; if (p.life <= 0 || p.y > H + 40) return false;
       p.vy += p.g * dt; p.vx *= p.drag; p.vy *= p.drag; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
-      ctx.save(); ctx.globalAlpha = Math.min(1, p.life / p.max * 2.2); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.col;
+      ctx.save(); ctx.globalAlpha = Math.min(1, p.life / p.max * 2.2) * (p.a || 1); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.col;
       const z = p.size;
-      if (p.shape === 'dot') { ctx.beginPath(); ctx.arc(0, 0, z / 2, 0, 6.3); ctx.fill(); }
+      if (p.shape === 'emo') { ctx.font = z + 'px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(p.ch, 0, 0); }
+      else if (p.shape === 'dot') { ctx.beginPath(); ctx.arc(0, 0, z / 2, 0, 6.3); ctx.fill(); }
       else if (p.shape === 'star') { ctx.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, r = k % 2 ? z * .22 : z * .6; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.fill(); }
       else if (p.shape === 'conf') { ctx.scale(1, Math.cos(p.rot * 2.3)); ctx.fillRect(-z / 2, -z / 4, z, z / 2); }
       else { ctx.fillRect(-z / 2, -z / 2, z, z); }
@@ -239,6 +328,18 @@
         size: (o.size || 8) * (.6 + Math.random() * .8), col: pick(cols), rot: Math.random() * 6, vr: (Math.random() - .5) * 12, shape: o.shape || pick(['sq', 'sq', 'dot', 'star']) });
     }
   }
+  function emoBurst(x, y, n){
+    if (!T.emo.length) return; if (lite) n = Math.ceil(n / 3);
+    for (let k = 0; k < n; k++) {
+      const a = Math.random() * 6.283, v = 160 + Math.random() * 260, life = 1 + Math.random() * .5;
+      add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 200, g: 800, drag: .985, life, max: life, delay: 0, size: 20 + Math.random() * 12, ch: pick(T.emo), rot: (Math.random() - .5) * .8, vr: (Math.random() - .5) * 5, shape: 'emo' });
+    }
+  }
+  setInterval(() => {
+    if (!T.emo.length || lite || document.hidden || parts.filter(p => p.amb).length >= 10) return;
+    const vy = 35 + Math.random() * 45, life = (H + 80) / vy;
+    add({ amb: true, a: .5, x: Math.random() * W, y: -30, vx: (Math.random() - .5) * 30, vy, g: 0, drag: 1, life, max: life * 3, delay: 0, size: 16 + Math.random() * 10, ch: pick(T.emo), rot: (Math.random() - .5) * .6, vr: (Math.random() - .5) * .8, shape: 'emo' });
+  }, 800);
   function confetti(){
     const n = lite ? 25 : 90;
     for (let k = 0; k < n; k++) {
@@ -247,6 +348,7 @@
       add({ x: cannon ? (side ? W + 10 : -10) : Math.random() * W, y: cannon ? H * .62 : -20,
         vx: cannon ? (side ? -1 : 1) * (250 + Math.random() * 450) : (Math.random() - .5) * 120, vy: cannon ? -(500 + Math.random() * 500) : 80 + Math.random() * 200,
         g: 650, drag: .985, life, max: life, delay: cannon ? Math.random() * .15 : Math.random() * .5, size: 9 + Math.random() * 8, col: pick(COLORS), rot: Math.random() * 6, vr: (Math.random() - .5) * 10, shape: 'conf' });
+      if (T.emo.length && k % 6 === 0) { const q = parts[parts.length - 1]; q.shape = 'emo'; q.ch = pick(T.emo); q.size = 24; q.vr = (Math.random() - .5) * 4; }
     }
   }
   const centre = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; };
@@ -416,7 +518,8 @@
       gain += pts;
       const empty = grid.every(row => row.every(v => !v));
       if (empty) gain += 200;
-      const word = empty ? 'Clean sweep!' : ['', 'Nice!', 'Great!', 'Awesome!', 'Amazing!'][Math.min(lines, 4)];
+      const word = empty ? 'Clean sweep!' : T.words[Math.min(lines, 4)];
+      emoBurst(px, py, 3 + power * 2);
       toast(word, combo > 1 ? 'Combo x' + combo : '');
       shake(power);
       sfx.clear(lines, combo);
@@ -448,7 +551,7 @@
   }
   function newGame(){
     grid = Array.from({ length: N }, () => Array(N).fill(0));
-    score = 0; combo = 0; over = false; startBest = best; beaten = false; parts = [];
+    score = 0; combo = 0; over = false; startBest = best; beaten = false; parts = parts.filter(p => p.amb);
     cells.forEach(el => el.classList.remove('pop', 'ghost', 'glow'));
     deal(); renderBoard(); renderScore(); renderTray(true); save();
   }
@@ -505,11 +608,15 @@
       sfx.pick(); moveDrag(e);
     });
   });
-  document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+  document.addEventListener('touchmove', e => { if (!e.target.closest || !e.target.closest('#themes')) e.preventDefault(); }, { passive: false });
 
   // ---------- ui ----------
   let mus = store.get('bp_mus', true), music = null, started = false;
-  try { music = new Audio('music.mp3'); music.loop = true; music.volume = .35; music.preload = 'auto'; } catch(e){}
+  try {
+    music = new Audio(); music.loop = true; music.volume = .35; music.preload = 'auto';
+    music.addEventListener('error', () => { if (music.dataset.file !== 'music.mp3') setTrack('music.mp3'); });
+  } catch(e){}
+  function setTrack(file){ if (!music || music.dataset.file === file) return; music.dataset.file = file; music.src = file; music.load(); syncMusic(); }
   function syncMusic(){
     $('musBtn').classList.toggle('off', !mus);
     if (!music) return;
@@ -526,8 +633,39 @@
   $('againBtn').onclick = () => { $('over').classList.remove('show'); newGame(); sfx.pick(); };
   window.addEventListener('resize', () => { if (drag) endDrag({ type: 'cancel' }); sizeFx(); if (tray) renderTray(false); });
 
-  const mini = $('mini');
-  [0,1,1, 0,1,0, 1,1,0].forEach((v, k) => { const i = document.createElement('i'); if (v) { i.className = 'blk'; i.style.setProperty('--col', COLORS[(k * 3) % COLORS.length]); } mini.appendChild(i); });
+  function renderMini(){
+    const mini = $('mini'); mini.innerHTML = '';
+    [0,1,1, 0,1,0, 1,1,0].forEach((v, k) => { const i = document.createElement('i'); if (v) { i.className = 'blk'; i.style.setProperty('--col', COLORS[(k * 3) % COLORS.length]); } mini.appendChild(i); });
+  }
+  let choice = store.get('bp_theme', 'auto');
+  function applyTheme(){
+    themeId = (choice !== 'auto' && THEMES[choice]) ? choice : (activeHoliday() || 'classic');
+    T = THEMES[themeId]; COLORS = T.colors;
+    const st = document.documentElement.style;
+    st.setProperty('--bg1', T.bg[0]); st.setProperty('--bg2', T.bg[1]); st.setProperty('--ink', T.ink); st.setProperty('--board', T.board); st.setProperty('--cell', T.cell); st.setProperty('--accent', T.accent);
+    $('holiday').textContent = T.emo.length ? T.emo[0] + ' ' + T.name + ' ' + T.emo[1] : '';
+    parts = parts.filter(p => !p.amb);
+    renderMini(); setTrack(T.music);
+    if (grid) { renderBoard(); renderTray(false); }
+  }
+  function renderThemes(){
+    const list = $('themeList'); list.innerHTML = '';
+    const auto = activeHoliday();
+    const rows = [['auto', '📅', 'Auto', auto ? 'Now showing: ' + THEMES[auto].name : 'Switches on for a week each holiday']]
+      .concat(Object.keys(THEMES).map(id => [id, THEMES[id].emo[0] || '🧱', THEMES[id].name, id === 'classic' ? 'The everyday look' : nextDates(id)]));
+    rows.forEach(([id, e, name, sub]) => {
+      const b = document.createElement('button'); b.className = 'trow' + (choice === id ? ' on' : '');
+      const cols = (id === 'auto' ? THEMES[auto || 'classic'] : THEMES[id]).colors.slice(0, 4);
+      b.innerHTML = '<span class="e"></span><span><span class="n"></span><span class="d"></span></span><span class="sw">' + cols.map(c => '<i style="background:' + c + '"></i>').join('') + '</span>';
+      b.querySelector('.e').textContent = e; b.querySelector('.n').textContent = name; b.querySelector('.d').textContent = sub;
+      b.onclick = () => { choice = id; store.set('bp_theme', id); applyTheme(); renderThemes(); sfx.pick(); started = true; syncMusic(); };
+      list.appendChild(b);
+    });
+  }
+  $('themeBtn').onclick = () => { renderThemes(); $('themes').classList.add('show'); };
+  $('themeDone').onclick = () => $('themes').classList.remove('show');
+  $('themes').addEventListener('touchmove', e => e.stopPropagation(), { passive: true });
+  applyTheme();
 
   setSnd(); syncMusic();
   if (resume() && score > 0) { $('playBtn').textContent = 'Continue'; $('freshBtn').style.display = ''; }
